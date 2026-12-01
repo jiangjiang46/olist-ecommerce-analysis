@@ -64,6 +64,7 @@ olist-ecommerce-analysis/
 │   ├── load_data.py          # 数据读取与类型声明
 │   ├── cleaning.py           # 清洗与宽表构建
 │   ├── rfm.py                # RFM 打分与分群
+│   ├── visualize.py          # 图表生成
 │   └── pipeline.py           # 一键运行入口
 ├── notebooks/
 │   └── 01_exploration.ipynb  # 探索性分析与可视化
@@ -119,13 +120,30 @@ pip install -r requirements.txt
 # 4. 一键生成宽表与 RFM 结果
 python -m src.pipeline
 
-# 5. 运行 SQL（DuckDB）
+# 5. 生成图表到 reports/figures/
+python -m src.visualize
+
+# 6. 运行 SQL（DuckDB）
 duckdb -c ".read sql/01_business_overview.sql"
 ```
 
 ## 9. 主要结论
 
 > 待分析完成后补充。每条结论都建议遵循「现象 → 数据 → 业务解释 → 建议」的结构。
+
+### 图表
+
+**月度 GMV 与客单价**：GMV 从 2017-01 的 12 万雷亚尔增长到 2018-08 的 85 万，客单价稳定在 125–155 之间。
+
+![月度 GMV 与客单价](reports/figures/monthly_gmv.png)
+
+**RFM 客户分层**：人数占比与消费额占比的错配，说明价值高度集中在少数客户群。
+
+![RFM 客户分层](reports/figures/rfm_segments.png)
+
+**品类帕累托**：74 个品类中，前 20 类累计贡献约 85% 收入，长尾很长。
+
+![品类帕累托](reports/figures/category_pareto.png)
 
 ## 10. 后续规划
 
