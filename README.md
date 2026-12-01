@@ -40,7 +40,10 @@ Olist 是巴西最大的电商平台服务商。本数据集记录了 2016-09 �
 
 **下载方式**：[Kaggle - Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
-解压后把 9 个 CSV 放到 `data/raw/` 目录（文件名保持不变）。
+> 国内访问 Kaggle 不稳定时，可用 Hugging Face 镜像直接下载，无需登录：
+> `https://hf-mirror.com/datasets/bulutttt/olist-raw-data/resolve/main/<文件名>`
+
+把 9 个 CSV 放到 `data/raw/` 目录（文件名保持不变）。
 
 > ⚠️ 数据体积较大且受 Kaggle 授权限制，`data/` 已在 `.gitignore` 中排除，不提交到仓库。
 

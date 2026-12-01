@@ -35,7 +35,7 @@ agg AS (
         customer_unique_id,
         MAX(purchase_ts)        AS last_purchase,
         COUNT(DISTINCT order_id) AS frequency,
-        SUM(payment_value)      AS monetary
+        ROUND(SUM(payment_value), 2) AS monetary
     FROM base
     GROUP BY customer_unique_id
 ),
@@ -45,11 +45,19 @@ snapshot AS (
 scored AS (
     SELECT
         a.*,
-        date_diff('day', a.last_purchase, (SELECT snap FROM snapshot)) AS recency,
-        -- NTILE 按顺序分 5 桶。R 越小越好，所以用 6 - 桶号反转。
-        6 - NTILE(5) OVER (ORDER BY date_diff('day', a.last_purchase, (SELECT snap FROM snapshot)) DESC) AS r_score,
-        NTILE(5) OVER (ORDER BY a.frequency ASC)  AS f_score,
-        NTILE(5) OVER (ORDER BY a.monetary  ASC)  AS m_score
+        date_diff('day', CAST(a.last_purchase AS DATE), CAST((SELECT snap FROM snapshot) AS DATE)) AS recency,
+        -- R 越小越好：按 recency 升序分桶（桶 1 = 最近购买），再用 6 - 桶号反转成分数
+        6 - NTILE(5) OVER (ORDER BY date_diff('day', CAST(a.last_purchase AS DATE), CAST((SELECT snap FROM snapshot) AS DATE)) ASC,
+                                    a.customer_unique_id) AS r_score,
+        -- 97% 用户只买 1 次，F 用固定阈值而非分位数，避免并列值被随机切开
+        CASE
+            WHEN a.frequency = 1 THEN 1
+            WHEN a.frequency = 2 THEN 2
+            WHEN a.frequency = 3 THEN 3
+            WHEN a.frequency = 4 THEN 4
+            ELSE 5
+        END AS f_score,
+        NTILE(5) OVER (ORDER BY a.monetary ASC, a.customer_unique_id) AS m_score
     FROM agg a
 )
 SELECT
@@ -60,11 +68,11 @@ SELECT
     r_score, f_score, m_score,
     (r_score + f_score + m_score) AS rfm_total,
     CASE
-        WHEN r_score >= 4 AND f_score >= 4 AND m_score >= 4 THEN '重要价值客户'
-        WHEN r_score >= 4 AND f_score <= 2                  THEN '新客/潜力客户'
-        WHEN r_score <= 2 AND f_score >= 3 AND m_score >= 3 THEN '重要挽留客户'
+        WHEN r_score >= 4 AND f_score >= 2 AND m_score >= 4 THEN '重要价值客户'
+        WHEN r_score <= 2 AND m_score >= 4                  THEN '重要挽留客户'
+        WHEN f_score >= 3                                   THEN '高频客户'
+        WHEN r_score >= 4                                   THEN '新客/潜力客户'
         WHEN r_score <= 2                                   THEN '流失预警客户'
-        WHEN f_score >= 4                                   THEN '高频客户'
         ELSE '一般客户'
     END                         AS segment
 FROM scored
