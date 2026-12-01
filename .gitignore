@@ -1,0 +1,18 @@
+# 数据（体积大且受 Kaggle 授权限制，不提交）
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 环境与编辑器
+.env
+.DS_Store
+Thumbs.db
+.vscode/
